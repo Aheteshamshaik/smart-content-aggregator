@@ -1,0 +1,11 @@
+flask
+requests
+beautifulsoup4
+spacy
+nltk
+transformers
+scikit-learn
+sentence-transformers
+torch
+flask-cors
+gunicorn

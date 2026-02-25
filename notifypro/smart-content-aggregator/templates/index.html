@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI-powered intelligent web application for content aggregation, summarization, and personalization.">
+    <title>Smart Content Aggregator</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css?v=2.0">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>SmartAggregator</span>
+                </div>
+                <button class="close-btn" id="closeSidebar"><i class="fa-solid fa-times"></i></button>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active" data-view="home">
+                    <a href="#"><i class="fa-solid fa-house"></i> Home</a>
+                </li>
+                <li data-view="saved">
+                    <a href="#"><i class="fa-solid fa-bookmark"></i> Saved Articles</a>
+                </li>
+                <li data-view="reminders">
+                    <a href="#"><i class="fa-solid fa-clock"></i> Reminders</a>
+                </li>
+            </ul>
+
+            <div class="notifications-section">
+                <h3><i class="fa-solid fa-bell"></i> Notifications</h3>
+                <div class="notification-list" id="notificationList">
+                    <div class="notification-item empty">
+                        No new notifications
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <button class="menu-btn" id="openSidebar"><i class="fa-solid fa-bars"></i></button>
+
+                <div class="search-container">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-search search-icon"></i>
+                        <input type="text" id="searchInput" autocomplete="off"
+                            placeholder="Search semantically (e.g., 'recent robotics breakthroughs')">
+                        <button class="search-btn" id="searchBtn">Search</button>
+                    </div>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="add-btn live-btn" id="fetchLiveBtn" title="Fetch Live News from RSS"
+                        style="margin-right: 12px; background-color: var(--cat-science);">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </button>
+                    <button class="add-btn" id="openScrapeModal" title="Add Article URL">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Horizontal Domain Bar -->
+            <div class="domain-top-bar">
+                <div class="domain-scroll-container">
+                    <ul class="domain-horizontal-list" id="domainTopFilterList">
+                        <li class="active" data-domain="all">All Domains</li>
+                        <li data-domain="Technology">Technology</li>
+                        <li data-domain="AI & ML">AI & ML</li>
+                        <li data-domain="Startups">Startups</li>
+                        <li data-domain="Jobs">Jobs</li>
+                        <li data-domain="Science">Science</li>
+                    </ul>
+                </div>
+                <button class="add-domain-top-btn" id="addDomainTopBtn" title="Add New Domain">
+                    <i class="fa-solid fa-plus"></i> Add Domain
+                </button>
+            </div>
+
+            <!-- Content Feed -->
+            <div class="feed-container">
+                <div class="section-title">
+                    <h2 id="currentViewTitle">Latest Articles</h2>
+                    <span class="view-badge" id="viewBadge">All Domains</span>
+                </div>
+
+                <!-- Loader -->
+                <div class="loader-container" id="mainLoader">
+                    <div class="spinner"></div>
+                    <p>Processing with AI...</p>
+                </div>
+
+                <!-- Articles Grid -->
+                <div class="articles-grid" id="articlesGrid">
+                    <!-- Articles will be injected here via JS -->
+                </div>
+
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <h3>No articles found</h3>
+                    <p>Try scraping a new URL or changing your filters.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scrape Modal -->
+    <div class="modal-overlay" id="scrapeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Article</h3>
+                <button class="close-modal" id="closeScrapeModal"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Enter a URL to scrape, summarize, and categorize using our AI engine.</p>
+                <input type="url" id="scrapeUrlInput" placeholder="https://example.com/article" required>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="cancelScrape">Cancel</button>
+                    <button class="btn-primary" id="submitScrape">Process URL</button>
+                </div>
+                <div class="scrape-status" id="scrapeStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Domain Modal -->
+    <div class="modal-overlay" id="addDomainModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Domain</h3>
+                <button class="close-modal" id="closeAddDomainModal"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Enter a new domain name to track (e.g., 'Finance', 'Health').</p>
+                <input type="text" id="addDomainInput" placeholder="Domain Name" required>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="cancelAddDomain">Cancel</button>
+                    <button class="btn-primary" id="submitAddDomain">Add Domain</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Set Reminder Modal -->
+    <div class="modal-overlay" id="reminderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Set a Reminder</h3>
+                <button class="close-modal" id="closeReminderModal"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>When do you want to be reminded to read this article?</p>
+                <input type="datetime-local" id="reminderDatetimeInput" required>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="cancelReminder">Cancel</button>
+                    <button class="btn-primary" id="submitReminder">Set Reminder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <!-- Chatbot Sidebar Panel -->
+    <aside class="chatbot-panel" id="chatbotPanel">
+        <div class="chat-header">
+            <h3><i class="fa-solid fa-robot"></i> Article AI Guide</h3>
+            <button class="close-chat" id="closeChat"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="chat-context">
+            <h4 id="chatArticleTitle">Select an article</h4>
+            <p id="chatArticleSummary" class="text-sm text-muted">Summary will appear here...</p>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <p>Hello! I can answer questions about this article. What would you like to know?</p>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Ask a question..." disabled>
+            <button id="sendChatBtn" disabled><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </aside>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
